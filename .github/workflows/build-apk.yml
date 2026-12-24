@@ -26,34 +26,23 @@ jobs:
         pip install --upgrade pip
         pip install buildozer cython==0.29.33
 
-    - name: Prepare Buildozer Android SDK (stable build-tools)
+    # КЛЮЧЕВОЙ ШАГ: готовим SDK Buildozer со ВСЕМИ нужными пакетами
+    - name: Prepare Buildozer Android SDK (API 33, build-tools 37.0.0, platform-tools)
       run: |
         SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
         mkdir -p "$SDK_DIR"
 
+        # 1. Распаковываем commandlinetools в SDK Buildozer (если ещё нет)
         if [ ! -f "$SDK_DIR/tools/bin/sdkmanager" ]; then
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip -O /tmp/cmdline-tools.zip
           unzip -q /tmp/cmdline-tools.zip -d "$SDK_DIR"
         fi
 
-        yes | "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" "build-tools;37.0.0"
-
-    - name: Wrap sdkmanager to hide rc versions
-      run: |
-        SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
-        SDKMGR="$SDK_DIR/tools/bin/sdkmanager"
-        if [ ! -f "$SDKMGR.real" ]; then
-          mv "$SDKMGR" "$SDKMGR.real"
-          cat <<'EOF' > "$SDKMGR"
-        #!/usr/bin/env bash
-        if [[ "$*" == *"--list"* ]]; then
-          "$0.real" "$@" | grep -v 'build-tools;.*rc'
-        else
-          exec "$0.real" "$@"
-        fi
-        EOF
-          chmod +x "$SDKMGR"
-        fi
+        # 2. Принимаем лицензии и ставим все необходимые пакеты
+        yes | "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" \
+          "platform-tools" \
+          "platforms;android-33" \
+          "build-tools;37.0.0"
 
     - name: Build APK
       run: buildozer android debug

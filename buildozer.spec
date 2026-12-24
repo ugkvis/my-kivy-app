@@ -20,6 +20,9 @@ android.archs = arm64-v8a, armeabi-v7a
 
 android.accept_sdk_license = True
 
+# КЛЮЧЕВОЙ ПАРАМЕТР: запрещаем Buildozer автоматически обновлять SDK
+android.skip_update = True
+
 [buildozer]
 log_level = 2
 warn_on_root = 1
