@@ -1,0 +1,82 @@
+<LoginScreen>:
+    md_bg_color: self.theme_cls.backgroundColor
+
+    MDCard:
+        orientation: "vertical"
+        padding: "24dp"
+        spacing: "16dp"
+        size_hint: None, None
+        size: "320dp", "460dp"
+        pos_hint: {"center_x": 0.5, "center_y": 0.5}
+        style: "elevated"
+
+        MDIcon:
+            icon: "lock-outline"
+            pos_hint: {"center_x": 0.5}
+            font_size: "48sp"
+            theme_text_color: "Custom"
+            text_color: app.theme_cls.primaryColor
+
+        MDLabel:
+            text: "Account Login"
+            halign: "center"
+            font_style: "Headline"
+            role: "small"
+            bold: True
+            size_hint_y: None
+            height: "32dp"
+
+        MDTextField:
+            id: email_field
+            mode: "outlined"
+            size_hint_x: 1
+            MDTextFieldLeadingIcon:
+                icon: "email"
+            MDTextFieldHintText:
+                text: "Email Address"
+
+        MDBoxLayout:
+            orientation: "horizontal"
+            size_hint_y: None
+            height: "56dp"
+            spacing: "8dp"
+
+            MDTextField:
+                id: password_field
+                mode: "outlined"
+                size_hint_x: 0.85
+                password: True
+                MDTextFieldLeadingIcon:
+                    icon: "key"
+                MDTextFieldHintText:
+                    text: "Password"
+
+            MDIconButton:
+                id: password_visibility_btn
+                icon: "eye-off"
+                style: "standard"
+                pos_hint: {"center_y": 0.5}
+                on_release: root.toggle_password()
+
+        Widget:
+            size_hint_y: None
+            height: "8dp"
+
+        MDButton:
+            style: "filled"
+            pos_hint: {"center_x": 0.5}
+            size_hint_x: 0.8
+            on_release: root.process_login()
+
+            MDButtonText:
+                text: "SIGN IN"
+                pos_hint: {"center_x": .5, "center_y": .5}
+
+        MDLabel:
+            id: status_message
+            text: ""
+            halign: "center"
+            font_style: "Body"
+            role: "small"
+            theme_text_color: "Custom"
+            text_color: "red"

@@ -1,0 +1,32 @@
+<HomeScreen>:
+    md_bg_color: self.theme_cls.backgroundColor
+
+    MDBoxLayout:
+        orientation: "vertical"
+        padding: "24dp"
+        spacing: "24dp"
+        pos_hint: {"center_x": 0.5, "center_y": 0.5}
+        size_hint_y: None
+        height: "300dp"
+
+        MDIcon:
+            icon: "home-account"
+            pos_hint: {"center_x": 0.5}
+            font_size: "64sp"
+            theme_text_color: "Custom"
+            text_color: app.theme_cls.primaryColor
+
+        MDLabel:
+            id: welcome_label
+            text: "Welcome!"
+            halign: "center"
+            font_style: "Headline"
+            role: "medium"
+
+        MDButton:
+            style: "tonal"
+            pos_hint: {"center_x": 0.5}
+            on_release: root.logout()
+
+            MDButtonText:
+                text: "LOG OUT"
