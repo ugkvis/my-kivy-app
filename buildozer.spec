@@ -24,5 +24,4 @@ android.accept_sdk_license = True
 log_level = 2
 warn_on_root = 1
 pypi_mirror = https://pypi.tuna.tsinghua.edu.cn/simple
-
-p4a.branch = develop
+p4a.branch = master
