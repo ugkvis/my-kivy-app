@@ -19,6 +19,7 @@ android.ndk_api = 24         # Должен соответствовать minap
 android.archs = arm64-v8a, armeabi-v7a
 android.accept_sdk_license = True
 android.build_tools_version = 37.0.0
+android.skip_update = True
 
 [buildozer]
 log_level = 2
