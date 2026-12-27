@@ -15,13 +15,15 @@ source.exclude_dirs = tests, bin, .git, __pycache__
 version = 1.0
 
 # Зависимости
-requirements = python3,kivy==2.3.0,kivymd==1.2.0,pillow
+# ИЗМЕНЕНО: добавлены пины python3==3.11.13 и hostpython3==3.11.13 —
+# без них p4a собирает Python 3.14, с которым Kivy 2.3.0 не компилируется
+requirements = python3==3.11.13,hostpython3==3.11.13,kivy==2.3.0,kivymd==1.2.0,pillow
 
 # --- ВЕРСИЯ PYTHON ДЛЯ ANDROID-СБОРКИ ---
-# Без этой строки p4a собирает свежий CPython (3.14),
-# против которого не компилируется Kivy 2.3.0.
-# 3.11 — стабильная версия для связки Kivy 2.3.0 + KivyMD 1.2.0.
 p4a.python_version = 3.11
+# ДОБАВЛЕНО: явно держим p4a на стабильной ветке master,
+# develop-ветка требует Python 3.14 и с Kivy 2.3.0 не работает
+p4a.branch = master
 
 # --- НАСТРОЙКИ ANDROID ---
 orientation = portrait
