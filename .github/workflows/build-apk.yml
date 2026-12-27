@@ -26,19 +26,20 @@ jobs:
         pip install --upgrade pip
         pip install buildozer cython==0.29.33
 
-    # КЛЮЧЕВОЙ ШАГ: готовим SDK Buildozer со ВСЕМИ нужными пакетами
-    - name: Prepare Buildozer Android SDK (API 33, build-tools 37.0.0, platform-tools)
+    # === КЛЮЧЕВОЙ ШАГ: ПРЕДУСТАНОВКА ВСЕХ КОМПОНЕНТОВ SDK ===
+    - name: Prepare Buildozer Android SDK
       run: |
         SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
         mkdir -p "$SDK_DIR"
 
-        # 1. Распаковываем commandlinetools в SDK Buildozer (если ещё нет)
+        # 1. Распаковываем commandlinetools, если их нет
         if [ ! -f "$SDK_DIR/tools/bin/sdkmanager" ]; then
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip -O /tmp/cmdline-tools.zip
           unzip -q /tmp/cmdline-tools.zip -d "$SDK_DIR"
         fi
 
-        # 2. Принимаем лицензии и ставим все необходимые пакеты
+        # 2. Принимаем лицензии и устанавливаем ВСЕ нужные пакеты
+        # Это полностью обходит баг Buildozer с build-tools 38.0.0rc2
         yes | "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" \
           "platform-tools" \
           "platforms;android-33" \
