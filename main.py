@@ -1,15 +1,16 @@
-# DIAGNOSTIC_MARKER_V7
+# DIAGNOSTIC_MARKER_V8
 import sys
 import threading
 import traceback
 
-from kivy.app import App
 from kivy.clock import Clock
 from kivy.core.window import Window
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.gridlayout import GridLayout
 from kivy.uix.label import Label
+
+from kivymd.app import MDApp
 
 Window.clearcolor = (1, 0, 0, 1)
 
@@ -32,13 +33,9 @@ def toast(msg):
         from jnius import autoclass
         PythonActivity = autoclass("org.kivy.android.PythonActivity")
         Toast = autoclass("android.widget.Toast")
-        context = PythonActivity.mActivity
-        if context is None:
-            context = PythonActivity.mSomeActivity
-        Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
-        add_line("toast ok")
+        # длительность — явный int: jnius не совпадает LENGTH_LONG по типам
+        Toast.makeText(PythonActivity.mActivity, msg, 1).show()
     except Exception as e:
-        # Сбой тоста больше не теряется — попадает в экранный журнал
         add_line("toast FAIL: " + repr(e))
 
 
@@ -58,10 +55,10 @@ def show(widget, note):
     add_line(">>> " + note)
 
 
-class DiagApp(App):
+class DiagApp(MDApp):
     def build(self):
         global _label, _header, _content
-        add_line("=== СТАРТ V7.1 ===")
+        add_line("=== СТАРТ V8 ===")
 
         root = BoxLayout(orientation="vertical")
 
@@ -91,7 +88,7 @@ class DiagApp(App):
 
     def _hb(self, dt):
         import time
-        _header.text = "жив, t+{}с".format(int(time.monotonic()))
+        _header.text = "жив, t+{}с".format(int(time.monotonic()) % 100000)
         return True
 
     def _s0(self, dt):
@@ -99,7 +96,7 @@ class DiagApp(App):
         import kivymd
         add_line("Kivy " + kivy.__version__ +
                  " / KivyMD " + kivymd.__version__)
-        toast("проверка тоста")
+        toast("V8: тост должен всплыть")
         Clock.schedule_once(self._s1, 0.5)
 
     def _s1(self, dt):
@@ -157,8 +154,4 @@ class DiagApp(App):
                      traceback.format_exc())
 
 
-try:
-    DiagApp().run()
-    add_line("run() завершён штатно")
-except Exception:
-    add_line("!!! ОШИБКА в run():\n" + traceback.format_exc())
+DiagApp().run()
