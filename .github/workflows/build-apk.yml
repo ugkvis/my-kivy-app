@@ -58,8 +58,7 @@ jobs:
           "build-tools;34.0.0" \
           "build-tools;37.0.0"
 
-    # Страховка 1: на раннер должна приехать спека с пинами Python.
-    # Если пина нет — падаем сразу с понятной ошибкой, а не через 20 минут.
+    # Страховка 1: в репозитории спека с пинами Python 3.11
     - name: Verify buildozer.spec
       run: |
         echo "--- requirements in spec: ---"
@@ -69,7 +68,17 @@ jobs:
           exit 1
         }
 
-    # Страховка 2: JAVA_HOME должен указывать ровно на Java 17
+    # Страховка 2: в репозитории диагностический main.py, а не старый
+    - name: Verify diagnostic main.py
+      run: |
+        echo "--- начало main.py: ---"
+        head -n 5 main.py
+        grep -q "DIAGNOSTIC_MARKER_V2" main.py || {
+          echo "::error::main.py не диагностический — закоммитьте и запушьте его!"
+          exit 1
+        }
+
+    # Страховка 3: JAVA_HOME должен указывать ровно на Java 17
     - name: Ensure Java 17 is active
       run: |
         echo "JAVA_HOME=$JAVA_HOME"
