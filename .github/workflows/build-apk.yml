@@ -67,13 +67,17 @@ jobs:
           exit 1
         }
 
-    # Страховка 2: в репозитории диагностический main.py, а не старый
-    - name: Verify diagnostic main.py
+    # Страховка 2: main.py — production-версия (импортирует экраны и MDApp)
+    - name: Verify production main.py
       run: |
         echo "--- начало main.py: ---"
-        head -n 5 main.py
-        grep -q "DIAGNOSTIC_MARKER" main.py || {
-          echo "::error::main.py не диагностический — закоммитьте и запушьте его!"
+        head -n 10 main.py
+        grep -q "from kivymd.app import MDApp" main.py || {
+          echo "::error::main.py does not import MDApp — commit and push the production main.py!"
+          exit 1
+        }
+        grep -q "from login_screen import LoginScreen" main.py || {
+          echo "::error::main.py does not import LoginScreen — commit and push the production main.py!"
           exit 1
         }
 
