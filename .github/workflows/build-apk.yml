@@ -1,4 +1,5 @@
 name: Build Kivy APK
+
 on: [push, pull_request]
 
 jobs:
@@ -26,7 +27,8 @@ jobs:
         pip install --upgrade pip
         pip install buildozer cython==0.29.33
 
-    # КЛЮЧЕВОЙ ШАГ: предустановка стабильных компонентов SDK
+    # Предустановка стабильных компонентов SDK: обходит баг Buildozer
+    # с самопроизвольной установкой build-tools 38.0.0rc2
     - name: Prepare Buildozer Android SDK
       run: |
         SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
@@ -41,6 +43,17 @@ jobs:
           "platform-tools" \
           "platforms;android-33" \
           "build-tools;37.0.0"
+
+    # ДОБАВЛЕНО: проверка, что на раннер приехала правильная спека.
+    # Если в выводе нет "python3==3.11.13" — правка не дошла до репозитория.
+    - name: Verify buildozer.spec
+      run: |
+        echo "--- requirements in spec: ---"
+        grep -E "^(requirements|p4a\.)" buildozer.spec
+        grep -q "python3==3.11.13" buildozer.spec || {
+          echo "::error::buildozer.spec does not contain the pinned python3==3.11.13 — commit and push the updated spec!"
+          exit 1
+        }
 
     - name: Build APK
       run: buildozer android debug
