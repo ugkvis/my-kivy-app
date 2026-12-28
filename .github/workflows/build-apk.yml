@@ -13,11 +13,20 @@ jobs:
       with:
         python-version: '3.10'
 
+    # Java 17 — обязательна для Android Gradle plugin.
+    # Без этого шага Gradle берёт Java 11 с раннера и падает:
+    # "Android Gradle plugin requires Java 17 to run."
+    - name: Set up Java 17
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '17'
+
     - name: Install system dependencies
       run: |
         sudo apt update
         sudo apt install -y \
-          git zip unzip openjdk-17-jdk python3-pip ccache \
+          git zip unzip python3-pip ccache \
           autoconf libtool pkg-config zlib1g-dev \
           libncurses5-dev libncursesw5-dev libtinfo5 \
           cmake libffi-dev libssl-dev build-essential libstdc++6
@@ -27,7 +36,9 @@ jobs:
         pip install --upgrade pip
         pip install buildozer cython==0.29.33
 
-    # Предустановка стабильных компонентов SDK
+    # Полный набор SDK-компонентов: Gradle требует свои платформы
+    # и build-tools, а android.skip_update запрещает buildozer
+    # доустанавливать их самому
     - name: Prepare Buildozer Android SDK
       run: |
         SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
@@ -38,23 +49,33 @@ jobs:
           unzip -q /tmp/cmdline-tools.zip -d "$SDK_DIR"
         fi
 
+        yes | "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" --licenses
         yes | "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" \
           "platform-tools" \
           "platforms;android-33" \
+          "platforms;android-34" \
+          "build-tools;33.0.2" \
+          "build-tools;34.0.0" \
           "build-tools;37.0.0"
 
-    # ГАРАНТ: что бы ни лежало в репозитории, спека на раннере
-    # получает правильные пины прямо перед сборкой
-    - name: Force-pin Python version in buildozer.spec
+    # Страховка 1: на раннер должна приехать спека с пинами Python.
+    # Если пина нет — падаем сразу с понятной ошибкой, а не через 20 минут.
+    - name: Verify buildozer.spec
       run: |
-        sed -i -E 's/^requirements[[:space:]]*=.*/requirements = python3==3.11.13,hostpython3==3.11.13,kivy==2.3.0,kivymd==1.2.0,pillow/' buildozer.spec
-        grep -qE '^p4a\.python_version' buildozer.spec || sed -i '/^\[app\]/a p4a.python_version = 3.11' buildozer.spec
-        grep -qE '^p4a\.branch' buildozer.spec || sed -i '/^\[app\]/a p4a.branch = master' buildozer.spec
-
-        echo "===== effective spec values ====="
+        echo "--- requirements in spec: ---"
         grep -E '^(requirements|p4a\.)' buildozer.spec
         grep -q 'python3==3.11.13' buildozer.spec || {
-          echo "::error::Failed to pin python version in buildozer.spec"
+          echo "::error::buildozer.spec is missing the pinned python3==3.11.13 — commit and push the updated spec!"
+          exit 1
+        }
+
+    # Страховка 2: JAVA_HOME должен указывать ровно на Java 17
+    - name: Ensure Java 17 is active
+      run: |
+        echo "JAVA_HOME=$JAVA_HOME"
+        java -version
+        test "$(readlink -f "$JAVA_HOME")" = "/usr/lib/jvm/temurin-17-jdk-amd64" || {
+          echo "::error::JAVA_HOME does not point to Java 17"
           exit 1
         }
 
