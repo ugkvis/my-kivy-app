@@ -10,7 +10,7 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
-        python-version: '3.10'
+        python-version: '3.10'  # Kivy 2.3.x поддерживает Python 3.8–3.13[reference:3]
 
     - name: Install system dependencies
       run: |
@@ -27,7 +27,7 @@ jobs:
         pip install buildozer cython==0.29.33
 
     # === КЛЮЧЕВОЙ ШАГ: ПРЕДУСТАНОВКА ВСЕХ КОМПОНЕНТОВ SDK ===
-    - name: Prepare Buildozer Android SDK
+    - name: Prepare Buildozer Android SDK (stable packages)
       run: |
         SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
         mkdir -p "$SDK_DIR"
@@ -38,8 +38,8 @@ jobs:
           unzip -q /tmp/cmdline-tools.zip -d "$SDK_DIR"
         fi
 
-        # 2. Принимаем лицензии и устанавливаем ВСЕ нужные пакеты
-        # Это полностью обходит баг Buildozer с build-tools 38.0.0rc2
+        # 2. Принимаем лицензии и устанавливаем ВСЕ нужные пакеты:
+        #    platform-tools, platform android-33 и стабильные build-tools 37.0.0
         yes | "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" \
           "platform-tools" \
           "platforms;android-33" \
