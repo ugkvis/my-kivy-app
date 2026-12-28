@@ -27,8 +27,7 @@ jobs:
         pip install --upgrade pip
         pip install buildozer cython==0.29.33
 
-    # Предустановка стабильных компонентов SDK: обходит баг Buildozer
-    # с самопроизвольной установкой build-tools 38.0.0rc2
+    # Предустановка стабильных компонентов SDK
     - name: Prepare Buildozer Android SDK
       run: |
         SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
@@ -44,14 +43,18 @@ jobs:
           "platforms;android-33" \
           "build-tools;37.0.0"
 
-    # ДОБАВЛЕНО: проверка, что на раннер приехала правильная спека.
-    # Если в выводе нет "python3==3.11.13" — правка не дошла до репозитория.
-    - name: Verify buildozer.spec
+    # ГАРАНТ: что бы ни лежало в репозитории, спека на раннере
+    # получает правильные пины прямо перед сборкой
+    - name: Force-pin Python version in buildozer.spec
       run: |
-        echo "--- requirements in spec: ---"
-        grep -E "^(requirements|p4a\.)" buildozer.spec
-        grep -q "python3==3.11.13" buildozer.spec || {
-          echo "::error::buildozer.spec does not contain the pinned python3==3.11.13 — commit and push the updated spec!"
+        sed -i -E 's/^requirements[[:space:]]*=.*/requirements = python3==3.11.13,hostpython3==3.11.13,kivy==2.3.0,kivymd==1.2.0,pillow/' buildozer.spec
+        grep -qE '^p4a\.python_version' buildozer.spec || sed -i '/^\[app\]/a p4a.python_version = 3.11' buildozer.spec
+        grep -qE '^p4a\.branch' buildozer.spec || sed -i '/^\[app\]/a p4a.branch = master' buildozer.spec
+
+        echo "===== effective spec values ====="
+        grep -E '^(requirements|p4a\.)' buildozer.spec
+        grep -q 'python3==3.11.13' buildozer.spec || {
+          echo "::error::Failed to pin python version in buildozer.spec"
           exit 1
         }
 

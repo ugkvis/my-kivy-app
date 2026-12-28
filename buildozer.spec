@@ -14,14 +14,12 @@ source.exclude_dirs = tests, bin, .git, __pycache__
 # Версия
 version = 1.0
 
-# Зависимости
-# ИЗМЕНЕНО: 3.10.11 -> 3.11.13 (свежий p4a master стабильно работает с 3.11)
+# Зависимости — пины Python обязательны, иначе p4a тянет свежий
+# CPython 3.14, с которым Kivy 2.3.0 не компилируется
 requirements = python3==3.11.13,hostpython3==3.11.13,kivy==2.3.0,kivymd==1.2.0,pillow
 
-# --- ВЕРСИЯ PYTHON ДЛЯ ANDROID-СБОРКИ ---
-# Обе опции p4a.* ОБЯЗАНЫ быть в [app], не в [buildozer]
+# Все опции p4a.* ОБЯЗАНЫ быть в [app], а не в [buildozer]
 p4a.python_version = 3.11
-# ИЗМЕНЕНО: перенесено из [buildozer] в [app] — в [buildozer] оно игнорируется
 p4a.branch = master
 
 # --- НАСТРОЙКИ ANDROID ---
@@ -30,19 +28,14 @@ fullscreen = 0
 
 android.permissions = INTERNET
 
-# API и NDK (проверенная связка)
 android.api = 33
 android.minapi = 24
 android.ndk = 25c
 android.ndk_api = 24
 
-# Архитектуры (одна, чтобы ускорить сборку)
 android.archs = arm64-v8a
 
-# Автоматически принимать лицензии
 android.accept_sdk_license = True
-
-# Не обновлять SDK/NDK самостоятельно: всё ставится заранее в workflow
 android.skip_update = True
 
 [buildozer]
