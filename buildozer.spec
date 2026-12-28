@@ -16,8 +16,10 @@ version = 1.0
 
 # Зависимости.
 # Пины python3 и hostpython3 ОБЯЗАТЕЛЬНЫ: без них p4a тянет свежий
-# CPython 3.14, против которого не компилируется Kivy 2.3.0
-requirements = python3==3.11.13,hostpython3==3.11.13,kivy==2.3.0,kivymd==1.2.0,pillow
+# CPython 3.14, против которого не компилируется Kivy.
+# KivyMD 1.0.2: версии 1.1.1+ крашатся (segfault) на части телефонов
+# Samsung/One UI из-за изменений OpenGL/SDL — белый экран при старте.
+requirements = python3==3.11.13,hostpython3==3.11.13,kivy==2.3.0,kivymd==1.0.2,pillow
 
 # Все опции p4a.* держим в секции [app] — в [buildozer] они игнорируются.
 p4a.python_version = 3.11

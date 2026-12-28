@@ -1,18 +1,36 @@
-# DIAGNOSTIC_MARKER_V2
+# DIAGNOSTIC_MARKER_V3
+import faulthandler
 import sys
 import threading
 import traceback
 
 LOG = []
+_fault_file = None
 
 
-def write_log():
-    """Дублируем диагноз в файл на телефоне (открыть можно без adb)."""
+def _init_permissions_and_fault_handler():
+    """Запрашиваем права и включаем faulthandler: при нативном падении
+    (segfault) он допишет стек Python в loginapp_fault.txt."""
+    global _fault_file
     try:
         from android.permissions import request_permissions, Permission
         request_permissions([Permission.WRITE_EXTERNAL_STORAGE])
     except Exception:
         pass
+    for path in ("/sdcard/Download/loginapp_fault.txt",
+                 "/sdcard/loginapp_fault.txt"):
+        try:
+            _fault_file = open(path, "w", encoding="utf-8")
+            faulthandler.enable(_fault_file)
+            return
+        except Exception:
+            continue
+
+
+_init_permissions_and_fault_handler()
+
+
+def write_log():
     text = "\n".join(LOG)
     for path in ("/sdcard/Download/loginapp_diag.txt",
                  "/sdcard/loginapp_diag.txt"):
@@ -26,10 +44,7 @@ def write_log():
 def say(msg):
     LOG.append(msg)
     print("DIAG:", msg)
-    try:
-        _label.text = "\n".join(LOG)
-    except Exception:
-        pass
+    write_log()
 
 
 def _hook(t, v, tb):
@@ -80,7 +95,7 @@ if _mdapp_error is not None:
     write_log()
     sys.exit(1)
 
-# KivyMD живой — идём по шагам и показываем прогресс на экране
+# KivyMD живой — идём мелкими шагами, после каждого пишем лог
 from kivy.clock import Clock
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.gridlayout import GridLayout
@@ -89,13 +104,16 @@ from kivy.core.window import Window
 
 Window.clearcolor = (1, 1, 1, 1)
 
+_state = {}
+_label = None
+
 
 class DiagApp(MDApp):
     def build(self):
+        global _label
         self.scroll = ScrollView()
         grid = GridLayout(cols=1, size_hint_y=None, padding=20, spacing=10)
         grid.bind(minimum_height=grid.setter("height"))
-        global _label
         _label = Label(text="Диагностика запущена...",
                        color=(0, 0, 0, 1), size_hint_y=None,
                        halign="left", valign="top")
@@ -115,7 +133,7 @@ class DiagApp(MDApp):
     def _step1(self, dt):
         try:
             from kivymd.uix.screenmanager import MDScreenManager
-            say("1/3: kivymd импортирован — Python жив")
+            say("1/5: kivymd импортирован — Python жив")
             Clock.schedule_once(self._step2, 0.5)
         except Exception:
             self._fail("1: импорт kivymd.uix")
@@ -124,25 +142,53 @@ class DiagApp(MDApp):
         try:
             from home_screen import HomeScreen
             from login_screen import LoginScreen
-            say("2/3: экраны приложения импортированы")
-            Clock.schedule_once(self._step3, 0.5)
+            _state["HomeScreen"] = HomeScreen
+            _state["LoginScreen"] = LoginScreen
+            say("2/5: экраны приложения импортированы")
+            Clock.schedule_once(self._step3a, 0.5)
         except Exception:
             self._fail("2: импорт экранов приложения")
 
-    def _step3(self, dt):
+    def _step3a(self, dt):
         try:
             from kivymd.uix.screenmanager import MDScreenManager
-            from home_screen import HomeScreen
-            from login_screen import LoginScreen
+            _state["sm"] = MDScreenManager()
+            say("3a/5: MDScreenManager создан")
+            Clock.schedule_once(self._step3b, 0.5)
+        except Exception:
+            self._fail("3a: создание MDScreenManager")
 
-            sm = MDScreenManager()
-            sm.add_widget(LoginScreen(name="login_screen"))
-            sm.add_widget(HomeScreen(name="home_screen"))
+    def _step3b(self, dt):
+        try:
+            LoginScreen = _state["LoginScreen"]
+            _state["login"] = LoginScreen(name="login_screen")
+            say("3b/5: LoginScreen создан")
+            Clock.schedule_once(self._step3c, 0.5)
+        except Exception:
+            self._fail("3b: создание LoginScreen (kv-разметка логина)")
+
+    def _step3c(self, dt):
+        try:
+            HomeScreen = _state["HomeScreen"]
+            _state["home"] = HomeScreen(name="home_screen")
+            say("3c/5: HomeScreen создан")
+            Clock.schedule_once(self._step3d, 0.5)
+        except Exception:
+            self._fail("3c: создание HomeScreen (kv-разметка дома)")
+
+    def _step3d(self, dt):
+        try:
+            sm = _state["sm"]
+            sm.add_widget(_state["login"])
+            sm.add_widget(_state["home"])
+            sm.current = "login_screen"
             self.scroll.clear_widgets()
             self.scroll.add_widget(sm)
+            say("4/5: экраны добавлены — приложение запущено")
+            say("ГОТОВО: если вы это читаете, всё работает")
             write_log()
         except Exception:
-            self._fail("3: создание экранов приложения")
+            self._fail("3d: добавление экранов в менеджер")
 
 
 DiagApp().run()
