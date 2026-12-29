@@ -29,6 +29,34 @@ jobs:
           libncurses5-dev libncursesw5-dev libtinfo5 \
           cmake libffi-dev libssl-dev build-essential libstdc++6
 
+    # Ant качаем заранее: archive.apache.org бывает недоступен с раннеров,
+    # поэтому IPv4 + ретраи, а buildozer затем просто найдёт готовую папку.
+    - name: Pre-install Apache Ant (workaround for archive.apache.org)
+      shell: bash
+      run: |
+        mkdir -p ~/.buildozer/android/platform
+        cd ~/.buildozer/android/platform
+        ok=0
+        for flags in "-4" ""; do
+          for i in 1 2 3; do
+            echo "Попытка (flags='$flags', #$i)..."
+            if curl $flags -fL --retry 2 --retry-delay 5 \
+               -o apache-ant-1.9.4-bin.tar.gz \
+               https://archive.apache.org/dist/ant/binaries/apache-ant-1.9.4-bin.tar.gz; then
+              ok=1
+              break 2
+            fi
+            sleep 10
+          done
+        done
+        if [ "$ok" != "1" ]; then
+          echo "Не удалось скачать Ant ни одной попыткой"
+          exit 1
+        fi
+        tar xzf apache-ant-1.9.4-bin.tar.gz
+        rm apache-ant-1.9.4-bin.tar.gz
+        ls apache-ant-1.9.4/bin/ant
+
     - name: Install Buildozer and Cython
       run: |
         pip install --upgrade pip
