@@ -11,16 +11,16 @@ class LoginApp(MDApp):
     def build(self):
         self.title = "Login App"
 
+        # kv-файлы грузим ДО создания экранов: класс-правила из kv
+        # применяются только к виджетам, созданным после загрузки правила.
+        Builder.load_file("LoginScreen.kv")
+        Builder.load_file("HomeScreen.kv")
+
         sm = MDScreenManager()
         sm.add_widget(LoginScreen(name="login_screen"))
         sm.add_widget(HomeScreen(name="home_screen"))
         sm.current = "login_screen"
         return sm
-
-    def on_start(self):
-        # kv-файлы лежат рядом с main.py в app/ на устройстве
-        Builder.load_file("LoginScreen.kv")
-        Builder.load_file("HomeScreen.kv")
 
 
 LoginApp().run()
