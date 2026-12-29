@@ -1,5 +1,5 @@
 <LoginScreen>:
-    md_bg_color: self.theme_cls.backgroundColor
+    md_bg_color: self.theme_cls.bg_normal
 
     MDCard:
         orientation: "vertical"
@@ -8,11 +8,14 @@
         size_hint: None, None
         size: "320dp", "460dp"
         pos_hint: {"center_x": 0.5, "center_y": 0.5}
-        style: "elevated"
+        elevation: 2
+        radius: [12,]
 
         MDIcon:
             icon: "lock-outline"
             pos_hint: {"center_x": 0.5}
+            size_hint: None, None
+            size: "64dp", "64dp"
             font_size: "48sp"
             theme_text_color: "Custom"
             text_color: app.theme_cls.primaryColor
@@ -20,8 +23,7 @@
         MDLabel:
             text: "Account Login"
             halign: "center"
-            font_style: "Headline"
-            role: "small"
+            font_style: "H5"
             bold: True
             size_hint_y: None
             height: "32dp"
@@ -30,10 +32,8 @@
             id: email_field
             mode: "outlined"
             size_hint_x: 1
-            MDTextFieldLeadingIcon:
-                icon: "email"
-            MDTextFieldHintText:
-                text: "Email Address"
+            icon_left: "email"
+            hint_text: "Email Address"
 
         MDBoxLayout:
             orientation: "horizontal"
@@ -46,15 +46,12 @@
                 mode: "outlined"
                 size_hint_x: 0.85
                 password: True
-                MDTextFieldLeadingIcon:
-                    icon: "key"
-                MDTextFieldHintText:
-                    text: "Password"
+                icon_left: "key"
+                hint_text: "Password"
 
             MDIconButton:
                 id: password_visibility_btn
                 icon: "eye-off"
-                style: "standard"
                 pos_hint: {"center_y": 0.5}
                 on_release: root.toggle_password_visibility()
 
@@ -62,21 +59,23 @@
             size_hint_y: None
             height: "8dp"
 
-        MDButton:
-            style: "filled"
+        MDRaisedButton:
             pos_hint: {"center_x": 0.5}
             size_hint_x: 0.8
             on_release: root.process_login()
 
-            MDButtonText:
+            MDLabel:
                 text: "SIGN IN"
-                pos_hint: {"center_x": .5, "center_y": .5}
+                halign: "center"
+                size_hint_y: None
+                height: "24dp"
 
         MDLabel:
             id: status_message
             text: ""
             halign: "center"
-            font_style: "Body"
-            role: "small"
+            font_style: "Body2"
             theme_text_color: "Custom"
-            text_color: "red"
+            text_color: 1, 0, 0, 1
+            size_hint_y: None
+            height: "24dp"

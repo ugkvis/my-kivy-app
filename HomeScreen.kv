@@ -1,5 +1,5 @@
 <HomeScreen>:
-    md_bg_color: self.theme_cls.backgroundColor
+    md_bg_color: self.theme_cls.bg_normal
 
     MDBoxLayout:
         orientation: "vertical"
@@ -12,6 +12,8 @@
         MDIcon:
             icon: "home-account"
             pos_hint: {"center_x": 0.5}
+            size_hint: None, None
+            size: "80dp", "80dp"
             font_size: "64sp"
             theme_text_color: "Custom"
             text_color: app.theme_cls.primaryColor
@@ -20,13 +22,9 @@
             id: welcome_label
             text: "Welcome!"
             halign: "center"
-            font_style: "Headline"
-            role: "medium"
+            font_style: "H4"
 
-        MDButton:
-            style: "tonal"
+        MDRectangleFlatButton:
             pos_hint: {"center_x": 0.5}
             on_release: root.logout()
-
-            MDButtonText:
-                text: "LOG OUT"
+            text: "LOG OUT"
