@@ -18,7 +18,7 @@
             size: "64dp", "64dp"
             font_size: "48sp"
             theme_text_color: "Custom"
-            text_color: app.theme_cls.primaryColor
+            text_color: app.theme_cls.primary_color
 
         MDLabel:
             text: "Account Login"
@@ -30,7 +30,7 @@
 
         MDTextField:
             id: email_field
-            mode: "outlined"
+            mode: "rectangle"
             size_hint_x: 1
             icon_left: "email"
             hint_text: "Email Address"
@@ -43,7 +43,7 @@
 
             MDTextField:
                 id: password_field
-                mode: "outlined"
+                mode: "rectangle"
                 size_hint_x: 0.85
                 password: True
                 icon_left: "key"
