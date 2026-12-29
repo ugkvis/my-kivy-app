@@ -1,10 +1,10 @@
-# DIAGNOSTIC_MARKER_V11
-import faulthandler
+# DIAGNOSTIC_MARKER_V12
 import sys
 import threading
 import traceback
 
-faulthandler.enable()
+# faulthandler на Android не работает (stderr без fileno) — убран,
+# вся диагностика идёт на экран и через print в logcat.
 
 from kivy.clock import Clock
 from kivy.lang import Builder
@@ -17,7 +17,6 @@ from kivymd.app import MDApp
 
 _lines = []
 _label = None
-_header = None
 _content = None
 
 BLACK = (0, 0, 0, 1)
@@ -42,25 +41,6 @@ threading.excepthook = lambda args: _hook(
     args.exc_type, args.exc_value, args.exc_traceback)
 
 
-def dump_tree(widget, max_lines=40):
-    out = []
-
-    def walk(w, depth):
-        if len(out) >= max_lines:
-            out.append("  ... (обрезано)")
-            return True
-        out.append("  " * depth + w.__class__.__name__ +
-                   " size=" + str(w.size) +
-                   " pos=" + str(w.pos))
-        for ch in w.children:
-            if walk(ch, depth + 1):
-                return True
-        return False
-
-    walk(widget, 0)
-    return "\n".join(out)
-
-
 def show(widget, note):
     _content.clear_widgets()
     _content.add_widget(widget)
@@ -69,14 +49,13 @@ def show(widget, note):
 
 class DiagApp(MDApp):
     def build(self):
-        global _label, _header, _content
-        add_line("=== СТАРТ V11 ===")
+        global _label, _content
+        add_line("=== СТАРТ V12 ===")
 
         root = BoxLayout(orientation="vertical")
 
-        _header = Label(text="V11", color=RED,
-                        size_hint_y=None, height=40, font_size=18)
-        root.add_widget(_header)
+        root.add_widget(Label(text="V12", color=RED,
+                              size_hint_y=None, height=40, font_size=18))
 
         log_scroll = ScrollView(size_hint_y=0.55)
         grid = GridLayout(cols=1, size_hint_y=None, padding=8, spacing=4)
@@ -124,8 +103,6 @@ class DiagApp(MDApp):
             from login_screen import LoginScreen
             scr = LoginScreen(name="login_screen")
             add_line("LoginScreen создан, детей: " + str(len(scr.children)))
-            add_line("--- дерево LoginScreen ---")
-            add_line(dump_tree(scr))
             show(scr, "LoginScreen показан")
         except Exception:
             self._fail("s3 (создание LoginScreen)")
