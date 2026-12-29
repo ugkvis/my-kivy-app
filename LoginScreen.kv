@@ -60,15 +60,10 @@
             height: "8dp"
 
         MDRaisedButton:
+            text: "SIGN IN"
             pos_hint: {"center_x": 0.5}
             size_hint_x: 0.8
             on_release: root.process_login()
-
-            MDLabel:
-                text: "SIGN IN"
-                halign: "center"
-                size_hint_y: None
-                height: "24dp"
 
         MDLabel:
             id: status_message

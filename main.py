@@ -9,18 +9,8 @@ from kivymd.app import MDApp
 from kivymd.uix.screenmanager import MDScreenManager
 
 
-def _load_kv_files():
-    """Явно загружаем kv-разметку: файлы с заглавными буквами и
-    подчёркиваниями Kivy автоматически НЕ подхватывает."""
-    for kv in ("LoginScreen.kv", "HomeScreen.kv"):
-        if os.path.exists(kv):
-            Builder.load_file(kv)
-        else:
-            print("KV НЕ НАЙДЕН:", kv)
-
-
 def _show_error(error_text):
-    """Аварийный экран: traceback вместо белого экрана."""
+    """Аварийный экран: traceback вместо вылета."""
     from kivy.app import App
     from kivy.core.window import Window
     from kivy.uix.scrollview import ScrollView
@@ -46,6 +36,7 @@ def _show_error(error_text):
             return scroll
 
     CrashApp().run()
+    sys.exit(0)
 
 
 def _hook(t, v, tb):
@@ -56,7 +47,17 @@ sys.excepthook = _hook
 threading.excepthook = lambda args: _hook(
     args.exc_type, args.exc_value, args.exc_traceback)
 
-_load_kv_files()
+
+# Загрузка kv теперь ТОЖЕ под защитой: любая ошибка разметки
+# покажется на аварийном экране, а не приведёт к молчаливому вылету.
+try:
+    for kv in ("LoginScreen.kv", "HomeScreen.kv"):
+        if os.path.exists(kv):
+            Builder.load_file(kv)
+        else:
+            print("KV НЕ НАЙДЕН:", kv)
+except Exception:
+    _show_error("ОШИБКА ЗАГРУЗКИ KV:\n\n" + traceback.format_exc())
 
 
 class MainApp(MDApp):
@@ -73,8 +74,7 @@ class MainApp(MDApp):
         return sm
 
 
-if __name__ == "__main__":
-    try:
-        MainApp().run()
-    except Exception:
-        _show_error(traceback.format_exc())
+try:
+    MainApp().run()
+except Exception:
+    _show_error("ОШИБКА ПРИЛОЖЕНИЯ:\n\n" + traceback.format_exc())
